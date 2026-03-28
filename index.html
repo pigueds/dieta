@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriPlan – Sua Dieta Personalizada</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2436;
+    --border: #2a3048;
+    --accent: #4ade80;
+    --accent2: #22d3ee;
+    --accent3: #f59e0b;
+    --text: #f0f4ff;
+    --muted: #8892aa;
+    --danger: #f87171;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+  h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+
+  /* HEADER */
+  .app-header {
+    background: linear-gradient(135deg, #0f1117 0%, #1a2035 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+    display: flex; align-items: center; gap: 12px;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  .logo-mark {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .app-header h1 { font-size: 1.4rem; font-weight: 800; color: var(--text); }
+  .app-header span { font-size: 0.8rem; color: var(--muted); font-weight: 300; display: block; }
+
+  /* PROGRESS */
+  .progress-bar {
+    height: 3px; background: var(--border);
+    position: relative; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.4s ease;
+  }
+
+  /* STEPS NAV */
+  .steps-nav {
+    display: flex; gap: 6px; padding: 16px 20px 0;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .step-pill {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 0.78rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .step-pill.active { background: var(--accent); color: #000; border-color: var(--accent); }
+  .step-pill.done { background: var(--surface2); color: var(--accent); border-color: var(--accent); }
+
+  /* CONTAINER */
+  .container { max-width: 640px; margin: 0 auto; padding: 24px 20px; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-size: 1.5rem; font-weight: 800;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, var(--text), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .section-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-label {
+    font-size: 0.78rem; font-family: 'Syne', sans-serif; font-weight: 700;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+  }
+  .info-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--surface2); border: 1px solid var(--border);
+    font-size: 11px; color: var(--accent2); cursor: pointer;
+    font-family: 'Syne', sans-serif; font-weight: 700; flex-shrink: 0;
+    position: relative;
+  }
+  .tooltip {
+    display: none; position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 10px 14px;
+    font-size: 0.78rem; color: var(--text); width: 220px;
+    text-align: left; z-index: 200; line-height: 1.5;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .info-icon:hover .tooltip, .info-icon:focus .tooltip { display: block; }
+
+  /* INPUT */
+  input[type="text"], input[type="number"] {
+    width: 100%; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 1rem;
+    padding: 12px 14px; outline: none; transition: border-color 0.2s;
+  }
+  input:focus { border-color: var(--accent2); }
+  input::placeholder { color: var(--muted); }
+
+  .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .input-group { display: flex; flex-direction: column; gap: 6px; }
+  .input-group label { font-size: 0.82rem; color: var(--muted); }
+
+  /* RADIO / CHOICE CHIPS */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 9px 16px; border-radius: 30px;
+    border: 1px solid var(--border); background: var(--surface2);
+    color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+    cursor: pointer; transition: all 0.2s; user-select: none;
+  }
+  .chip:hover { border-color: var(--accent2); color: var(--text); }
+  .chip.selected { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 500; }
+  .chip.selected-multi { background: var(--surface2); border-color: var(--accent2); color: var(--accent2); }
+
+  /* TOGGLE (opcional refeição) */
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .toggle-label { font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
+  .toggle-label .emoji { font-size: 1.1rem; }
+  .toggle {
+    width: 44px; height: 24px; background: var(--border);
+    border-radius: 30px; position: relative; cursor: pointer; transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 18px; height: 18px; border-radius: 50%; background: #fff;
+    transition: transform 0.2s;
+  }
+  .toggle.on::after { transform: translateX(20px); }
+
+  /* SLIDER */
+  .slider-wrap { padding: 4px 0; }
+  .slider-row { display: flex; align-items: center; gap: 12px; }
+  .slider-val {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+    color: var(--accent); min-width: 44px; text-align: right;
+  }
+  input[type="range"] {
+    flex: 1; -webkit-appearance: none; height: 4px;
+    background: var(--border); border-radius: 4px; outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 20px; height: 20px;
+    background: var(--accent); border-radius: 50%; cursor: pointer;
+    border: 3px solid var(--bg);
+  }
+  .slider-labels { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+  /* ADVANCED TOGGLE */
+  .advanced-toggle {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--accent2); font-size: 0.88rem; cursor: pointer;
+    padding: 10px 0; user-select: none;
+  }
+  .advanced-toggle svg { transition: transform 0.2s; }
+  .advanced-toggle.open svg { transform: rotate(180deg); }
+  .advanced-section { display: none; }
+  .advanced-section.open { display: block; }
+
+  /* BUTTONS */
+  .btn {
+    width: 100%; padding: 15px; border-radius: var(--radius);
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+    cursor: pointer; border: none; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #22c55e);
+    color: #000;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(74,222,128,0.3); }
+  .btn-outline {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-outline:hover { border-color: var(--accent2); color: var(--accent2); }
+  .btn-row { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; margin-top: 8px; }
+
+  /* RESULT */
+  .macro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .macro-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 12px; text-align: center;
+  }
+  .macro-card .val {
+    font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .macro-card .unit { font-size: 0.72rem; color: var(--muted); }
+  .macro-card .name { font-size: 0.8rem; color: var(--text); margin-top: 2px; }
+
+  .kcal-banner {
+    background: linear-gradient(135deg, var(--surface2), #1a2240);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius); padding: 18px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .kcal-banner .big { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--accent); }
+  .kcal-banner .label { font-size: 0.82rem; color: var(--muted); }
+  .kcal-banner .objective { font-size: 0.88rem; color: var(--accent2); margin-top: 2px; }
+
+  /* MEAL CARD */
+  .meal-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 16px; overflow: hidden;
+  }
+  .meal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; cursor: pointer;
+    background: var(--surface2);
+  }
+  .meal-header:hover { background: #212740; }
+  .meal-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 10px; }
+  .meal-kcal { font-size: 0.82rem; color: var(--accent); }
+  .meal-arrow { color: var(--muted); transition: transform 0.2s; }
+  .meal-arrow.open { transform: rotate(180deg); }
+  .meal-body { padding: 16px 18px; border-top: 1px solid var(--border); display: none; }
+  .meal-body.open { display: block; }
+
+  .food-item { margin-bottom: 14px; }
+  .food-main {
+    font-size: 0.95rem; font-weight: 500; color: var(--text);
+    margin-bottom: 4px; display: flex; align-items: center; gap: 8px;
+  }
+  .food-tag {
+    font-size: 0.7rem; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2px 8px; color: var(--muted);
+  }
+  .food-equiv {
+    font-size: 0.78rem; color: var(--muted); padding: 8px 10px;
+    background: var(--surface2); border-radius: var(--radius-sm);
+    border-left: 2px solid var(--accent2);
+    line-height: 1.6;
+  }
+  .food-equiv strong { color: var(--accent2); }
+
+  .macro-pills { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .mpill {
+    font-size: 0.72rem; padding: 3px 10px; border-radius: 20px;
+    border: 1px solid var(--border); color: var(--muted);
+  }
+  .mpill.p { border-color: #4ade80; color: #4ade80; }
+  .mpill.c { border-color: #f59e0b; color: #f59e0b; }
+  .mpill.g { border-color: #f87171; color: #f87171; }
+
+  .meal-total {
+    margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+    display: flex; gap: 12px; flex-wrap: wrap;
+    font-size: 0.8rem; color: var(--muted);
+  }
+  .meal-total span { color: var(--text); font-weight: 500; }
+
+  .meats-list {
+    margin-top: 8px; padding: 10px;
+    background: var(--surface2); border-radius: var(--radius-sm);
+    font-size: 0.78rem; color: var(--muted);
+    columns: 2; column-gap: 12px;
+  }
+  .meats-list div { padding: 2px 0; }
+
+  /* STEP WRAPPER */
+  .step-view { display: none; }
+  .step-view.active { display: block; }
+
+  /* ALERT */
+  .alert {
+    background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.2);
+    border-radius: var(--radius-sm); padding: 12px 14px;
+    font-size: 0.85rem; color: var(--accent); margin-bottom: 16px;
+    display: flex; gap: 8px;
+  }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  @media (max-width: 400px) {
+    .macro-grid { grid-template-columns: repeat(3, 1fr); }
+    .macro-card .val { font-size: 1.2rem; }
+  }
+
+  /* print btn */
+  .print-btn {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); border-radius: var(--radius-sm);
+    padding: 8px 14px; font-size: 0.82rem; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+  }
+  .print-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .user-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 30px; padding: 6px 14px;
+    font-size: 0.82rem; color: var(--muted); margin-bottom: 20px;
+  }
+  .user-badge span { color: var(--text); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="logo-mark">🥗</div>
+  <div>
+    <h1>NutriPlan</h1>
+    <span>Dieta personalizada com macros precisos</span>
+  </div>
+</div>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:20%"></div></div>
+
+<div class="steps-nav">
+  <button class="step-pill active" onclick="goStep(1)" id="pill1">1. Dados</button>
+  <button class="step-pill" onclick="goStep(2)" id="pill2">2. Objetivo</button>
+  <button class="step-pill" onclick="goStep(3)" id="pill3">3. Refeições</button>
+  <button class="step-pill" onclick="goStep(4)" id="pill4">4. Alimentos</button>
+  <button class="step-pill" onclick="goStep(5)" id="pill5">5. Dieta</button>
+</div>
+
+<!-- ============================
+     STEP 1: DADOS PESSOAIS
+============================= -->
+<div class="step-view active" id="step1">
+<div class="container">
+  <div class="section-title">Seus dados</div>
+  <div class="section-sub">Precisamos dessas informações para calcular seu gasto calórico com precisão.</div>
+
+  <div class="card">
+    <div class="card-label">Nome</div>
+    <input type="text" id="nome" placeholder="Como posso te chamar?" />
+  </div>
+
+  <div class="card">
+    <div class="input-row">
+      <div class="input-group">
+        <label>Peso (kg)</label>
+        <input type="number" id="peso" placeholder="Ex: 75" min="30" max="250" />
+      </div>
+      <div class="input-group">
+        <label>Altura (cm)</label>
+        <input type="number" id="altura" placeholder="Ex: 175" min="120" max="220" />
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="input-row">
+      <div class="input-group">
+        <label>Idade (anos)</label>
+        <input type="number" id="idade" placeholder="Ex: 30" min="10" max="100" />
+      </div>
+      <div class="input-group">
+        <label>Sexo biológico</label>
+        <div class="chips" style="margin-top:4px">
+          <div class="chip" onclick="selectChip(this,'sexo','M')">♂ Homem</div>
+          <div class="chip" onclick="selectChip(this,'sexo','F')">♀ Mulher</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">
+      Condição física atual
+      <span class="info-icon" tabindex="0">i
+        <span class="tooltip">
+          <b>Sobrepeso/Obesidade:</b> IMC acima de 25 ou percentual de gordura elevado.<br><br>
+          <b>Eutrófico:</b> Pessoa comum, com composição corporal dentro da faixa saudável.<br><br>
+          <b>Atleta:</b> Grande volume muscular e baixo percentual de gordura (&lt;12% H / &lt;20% M).
+        </span>
+      </span>
+    </div>
+    <div class="chips">
+      <div class="chip" onclick="selectChip(this,'condicao','sobrepeso')">⚖️ Sobrepeso/Obesidade</div>
+      <div class="chip" onclick="selectChip(this,'condicao','eutrofico')">🙂 Eutrófico</div>
+      <div class="chip" onclick="selectChip(this,'condicao','atleta')">💪 Atleta</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">
+      Nível de atividade física
+      <span class="info-icon" tabindex="0">i
+        <span class="tooltip">
+          <b>Sedentário:</b> Sem exercício ou muito pouco (trabalho de mesa).<br><br>
+          <b>Leve:</b> Exercício leve 1–3x/semana.<br><br>
+          <b>Moderado:</b> Exercício moderado 3–5x/semana.<br><br>
+          <b>Atleta:</b> Treino intenso 6–7x/semana ou trabalho físico pesado.
+        </span>
+      </span>
+    </div>
+    <div class="chips">
+      <div class="chip" onclick="selectChip(this,'atividade','sedentario')">🪑 Sedentário</div>
+      <div class="chip" onclick="selectChip(this,'atividade','leve')">🚶 Leve</div>
+      <div class="chip" onclick="selectChip(this,'atividade','moderado')">🏃 Moderado</div>
+      <div class="chip" onclick="selectChip(this,'atividade','atleta')">🏋️ Atleta</div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <div></div>
+    <button class="btn btn-primary" onclick="goStep(2)">Próximo →</button>
+  </div>
+</div>
+</div>
+
+<!-- ============================
+     STEP 2: OBJETIVO
+============================= -->
+<div class="step-view" id="step2">
+<div class="container">
+  <div class="section-title">Seu objetivo</div>
+  <div class="section-sub">Escolha a meta que guiará os cálculos da sua dieta.</div>
+
+  <div class="card">
+    <div class="card-label">Objetivo principal</div>
+    <div class="chips" style="flex-direction: column; gap: 10px;">
+      <div class="chip" style="border-radius:12px; padding:14px 16px;" onclick="selectChip(this,'objetivo','perda')">
+        <div style="font-weight:600; color: var(--text);">🔥 Perda de Gordura</div>
+        <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Déficit calórico com alta proteína para preservar massa magra</div>
+      </div>
+      <div class="chip" style="border-radius:12px; padding:14px 16px;" onclick="selectChip(this,'objetivo','recomp')">
+        <div style="font-weight:600; color: var(--text);">⚡ Recomposição Corporal</div>
+        <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Calorias de manutenção — perde gordura e ganha músculo</div>
+      </div>
+      <div class="chip" style="border-radius:12px; padding:14px 16px;" onclick="selectChip(this,'objetivo','hipertrofia')">
+        <div style="font-weight:600; color: var(--text);">💪 Hipertrofia</div>
+        <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Superávit calórico para maximizar o ganho de massa muscular</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Advanced -->
+  <div class="card">
+    <div class="advanced-toggle" id="advTog" onclick="toggleAdvanced()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      Configurações avançadas de macros
+    </div>
+    <div class="advanced-section" id="advSection">
+      <div class="divider"></div>
+      <div class="card-label" style="margin-bottom:14px">
+        Proteína
+        <span class="info-icon" tabindex="0">i
+          <span class="tooltip">Quantidade de proteína por kg de peso corporal. O padrão de 2g/kg é adequado para a maioria. Aumente para até 2,5g/kg se treinar muito intenso.</span>
+        </span>
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-row">
+          <input type="range" min="1.6" max="2.5" step="0.1" value="2" id="sliderProt" oninput="updateSlider('prot')">
+          <div class="slider-val" id="valProt">2,0 g/kg</div>
+        </div>
+        <div class="slider-labels"><span>1,6</span><span>2,5</span></div>
+      </div>
+      <div class="card-label" style="margin-top:18px; margin-bottom:14px">
+        Gordura
+        <span class="info-icon" tabindex="0">i
+          <span class="tooltip">Gorduras são essenciais para hormônios e saúde. 0,5g/kg é o padrão seguro. Não reduza abaixo de 0,3g/kg.</span>
+        </span>
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-row">
+          <input type="range" min="0.3" max="1" step="0.1" value="0.5" id="sliderGord" oninput="updateSlider('gord')">
+          <div class="slider-val" id="valGord">0,5 g/kg</div>
+        </div>
+        <div class="slider-labels"><span>0,3</span><span>1,0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goStep(1)">← Voltar</button>
+    <button class="btn btn-primary" onclick="goStep(3)">Próximo →</button>
+  </div>
+</div>
+</div>
+
+<!-- ============================
+     STEP 3: REFEIÇÕES
+============================= -->
+<div class="step-view" id="step3">
+<div class="container">
+  <div class="section-title">Suas refeições</div>
+  <div class="section-sub">Refeições obrigatórias já estão ativas. Ative as opcionais se quiser incluí-las.</div>
+
+  <div class="card">
+    <div class="toggle-row">
+      <div class="toggle-label"><span class="emoji">☀️</span> Café da manhã <span style="font-size:0.72rem; color:var(--accent); margin-left:6px;">obrigatório</span></div>
+      <div class="toggle on" style="pointer-events:none;"></div>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-label"><span class="emoji">🥗</span> Almoço <span style="font-size:0.72rem; color:var(--accent); margin-left:6px;">obrigatório</span></div>
+      <div class="toggle on" style="pointer-events:none;"></div>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-label"><span class="emoji">🌙</span> Jantar <span style="font-size:0.72rem; color:var(--accent); margin-left:6px;">obrigatório</span></div>
+      <div class="toggle on" style="pointer-events:none;"></div>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-label"><span class="emoji">🥐</span> Lanche da manhã</div>
+      <div class="toggle" id="togLancheManha" onclick="toggleRefeicao(this,'lancheManha')"></div>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-label"><span class="emoji">🍎</span> Lanche da tarde</div>
+      <div class="toggle" id="togLancheTarde" onclick="toggleRefeicao(this,'lancheTarde')"></div>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-label"><span class="emoji">🌛</span> Ceia</div>
+      <div class="toggle" id="togCeia" onclick="toggleRefeicao(this,'ceia')"></div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goStep(2)">← Voltar</button>
+    <button class="btn btn-primary" onclick="goStep(4)">Próximo →</button>
+  </div>
+</div>
+</div>
+
+<!-- ============================
+     STEP 4: ALIMENTOS
+============================= -->
+<div class="step-view" id="step4">
+<div class="container">
+  <div class="section-title">Preferências alimentares</div>
+  <div class="section-sub">Escolha os alimentos que prefere em cada refeição. Equivalências serão mostradas na dieta.</div>
+
+  <!-- CAFÉ -->
+  <div class="card">
+    <div class="card-label">☀️ Café da manhã</div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Proteína (escolha 1)</div>
+      <div class="chips" id="chips-cafe-prot">
+        <div class="chip" onclick="selectChip(this,'cafe_prot','ovos')">🥚 Ovos</div>
+        <div class="chip" onclick="selectChip(this,'cafe_prot','carne')">🥩 Carne/Peixe/Frango</div>
+        <div class="chip" onclick="selectChip(this,'cafe_prot','whey')">🥤 Whey</div>
+        <div class="chip" onclick="selectChip(this,'cafe_prot','queijo')">🧀 Queijo magro</div>
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Carboidrato (escolha 1, ou nenhum)</div>
+      <div class="chips" id="chips-cafe-carbo">
+        <div class="chip" onclick="selectChipOpt(this,'cafe_carbo','paofrances')">🥖 Pão francês</div>
+        <div class="chip" onclick="selectChipOpt(this,'cafe_carbo','paoforma')">🍞 Pão de forma</div>
+        <div class="chip" onclick="selectChipOpt(this,'cafe_carbo','tapioca')">🫓 Tapioca</div>
+        <div class="chip" onclick="selectChipOpt(this,'cafe_carbo','cuscuz')">🌽 Cuscuz</div>
+        <div class="chip" onclick="selectChipOpt(this,'cafe_carbo','frutas')">🍓 Frutas variadas</div>
+        <div class="chip" onclick="selectChipOpt(this,'cafe_carbo','aveia')">🌾 Aveia</div>
+        <div class="chip" onclick="selectChipOpt(this,'cafe_carbo','arroz')">🍚 Arroz</div>
+        <div class="chip" onclick="selectChipOpt(this,'cafe_carbo','batatadoce')">🍠 Batata-doce</div>
+        <div class="chip" onclick="selectChipOpt(this,'cafe_carbo','mandioca')">🥔 Mandioca</div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Complementos (até 2, opcional)</div>
+      <div class="chips" id="chips-cafe-comp">
+        <div class="chip" onclick="selectMulti(this,'cafe_comp','leite','cafe_comp',2)">🥛 Leite desnatado</div>
+        <div class="chip" onclick="selectMulti(this,'cafe_comp','iogurte','cafe_comp',2)">🫙 Iogurte light</div>
+        <div class="chip" onclick="selectMulti(this,'cafe_comp','oleaginosas','cafe_comp',2)">🥜 Oleaginosas</div>
+        <div class="chip" onclick="selectMulti(this,'cafe_comp','frutasaveia','cafe_comp',2)">🍓 Frutas + Aveia</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALMOÇO -->
+  <div class="card">
+    <div class="card-label">🥗 Almoço</div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Proteína (escolha 1)</div>
+      <div class="chips" id="chips-almoco-prot">
+        <div class="chip" onclick="selectChip(this,'almoco_prot','carne')">🥩 Carne</div>
+        <div class="chip" onclick="selectChip(this,'almoco_prot','peixe')">🐟 Peixe</div>
+        <div class="chip" onclick="selectChip(this,'almoco_prot','frango')">🍗 Frango</div>
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Carboidrato (escolha 1, ou nenhum)</div>
+      <div class="chips" id="chips-almoco-carbo">
+        <div class="chip" onclick="selectChipOpt(this,'almoco_carbo','arroz')">🍚 Arroz</div>
+        <div class="chip" onclick="selectChipOpt(this,'almoco_carbo','mandioca')">🥔 Mandioca</div>
+        <div class="chip" onclick="selectChipOpt(this,'almoco_carbo','macarrao')">🍝 Macarrão integral</div>
+        <div class="chip" onclick="selectChipOpt(this,'almoco_carbo','batatadoce')">🍠 Batata-doce</div>
+        <div class="chip" onclick="selectChipOpt(this,'almoco_carbo','batatainglesa')">🥔 Batata inglesa</div>
+        <div class="chip" onclick="selectChipOpt(this,'almoco_carbo','inhame')">🌿 Inhame</div>
+        <div class="chip" onclick="selectChipOpt(this,'almoco_carbo','arroz_feijao')">🍚+🫘 Arroz + Feijão</div>
+        <div class="chip" onclick="selectChipOpt(this,'almoco_carbo','arroz_lentilha')">🍚+🌿 Arroz + Lentilha</div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Complementos almoço (até 2, opcional)</div>
+      <div class="chips" id="chips-almoco-comp">
+        <div class="chip" onclick="selectMulti(this,'almoco_comp','azeite','almoco_comp',2)">🫒 Azeite</div>
+        <div class="chip" onclick="selectMulti(this,'almoco_comp','pacoca','almoco_comp',2)">🟫 Paçoca</div>
+        <div class="chip" onclick="selectMulti(this,'almoco_comp','chocolate','almoco_comp',2)">🍫 Chocolate</div>
+        <div class="chip" onclick="selectMulti(this,'almoco_comp','doce','almoco_comp',2)">🍮 Doce de leite</div>
+        <div class="chip" onclick="selectMulti(this,'almoco_comp','frutas','almoco_comp',2)">🍓 Frutas variadas</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JANTAR -->
+  <div class="card">
+    <div class="card-label">🌙 Jantar</div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Proteína (escolha 1)</div>
+      <div class="chips" id="chips-jantar-prot">
+        <div class="chip" onclick="selectChip(this,'jantar_prot','carne')">🥩 Carne</div>
+        <div class="chip" onclick="selectChip(this,'jantar_prot','peixe')">🐟 Peixe</div>
+        <div class="chip" onclick="selectChip(this,'jantar_prot','frango')">🍗 Frango</div>
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Carboidrato (escolha 1, ou nenhum)</div>
+      <div class="chips" id="chips-jantar-carbo">
+        <div class="chip" onclick="selectChipOpt(this,'jantar_carbo','arroz')">🍚 Arroz</div>
+        <div class="chip" onclick="selectChipOpt(this,'jantar_carbo','mandioca')">🥔 Mandioca</div>
+        <div class="chip" onclick="selectChipOpt(this,'jantar_carbo','macarrao')">🍝 Macarrão integral</div>
+        <div class="chip" onclick="selectChipOpt(this,'jantar_carbo','batatadoce')">🍠 Batata-doce</div>
+        <div class="chip" onclick="selectChipOpt(this,'jantar_carbo','batatainglesa')">🥔 Batata inglesa</div>
+        <div class="chip" onclick="selectChipOpt(this,'jantar_carbo','inhame')">🌿 Inhame</div>
+        <div class="chip" onclick="selectChipOpt(this,'jantar_carbo','arroz_feijao')">🍚+🫘 Arroz + Feijão</div>
+        <div class="chip" onclick="selectChipOpt(this,'jantar_carbo','arroz_lentilha')">🍚+🌿 Arroz + Lentilha</div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Complementos jantar (até 2, opcional)</div>
+      <div class="chips" id="chips-jantar-comp">
+        <div class="chip" onclick="selectMulti(this,'jantar_comp','azeite','jantar_comp',2)">🫒 Azeite</div>
+        <div class="chip" onclick="selectMulti(this,'jantar_comp','pacoca','jantar_comp',2)">🟫 Paçoca</div>
+        <div class="chip" onclick="selectMulti(this,'jantar_comp','chocolate','jantar_comp',2)">🍫 Chocolate</div>
+        <div class="chip" onclick="selectMulti(this,'jantar_comp','doce','jantar_comp',2)">🍮 Doce de leite</div>
+        <div class="chip" onclick="selectMulti(this,'jantar_comp','frutas','jantar_comp',2)">🍓 Frutas variadas</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LANCHES / CEIA (mostrados conforme seleção) -->
+  <div id="section-lancheManha" style="display:none">
+    <div class="card">
+      <div class="card-label">🥐 Lanche da manhã</div>
+      <div style="margin-bottom:12px">
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Proteína (escolha 1)</div>
+        <div class="chips">
+          <div class="chip" onclick="selectChip(this,'lm_prot','ovos')">🥚 Ovos</div>
+          <div class="chip" onclick="selectChip(this,'lm_prot','whey')">🥤 Whey</div>
+          <div class="chip" onclick="selectChip(this,'lm_prot','queijo')">🧀 Queijo magro</div>
+          <div class="chip" onclick="selectChip(this,'lm_prot','carne')">🥩 Carne/Peixe/Frango</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Carboidrato (opcional)</div>
+        <div class="chips">
+          <div class="chip" onclick="selectChipOpt(this,'lm_carbo','frutas')">🍓 Frutas</div>
+          <div class="chip" onclick="selectChipOpt(this,'lm_carbo','aveia')">🌾 Aveia</div>
+          <div class="chip" onclick="selectChipOpt(this,'lm_carbo','tapioca')">🫓 Tapioca</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="section-lancheTarde" style="display:none">
+    <div class="card">
+      <div class="card-label">🍎 Lanche da tarde</div>
+      <div style="margin-bottom:12px">
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Proteína (escolha 1)</div>
+        <div class="chips">
+          <div class="chip" onclick="selectChip(this,'lt_prot','ovos')">🥚 Ovos</div>
+          <div class="chip" onclick="selectChip(this,'lt_prot','whey')">🥤 Whey</div>
+          <div class="chip" onclick="selectChip(this,'lt_prot','queijo')">🧀 Queijo magro</div>
+          <div class="chip" onclick="selectChip(this,'lt_prot','carne')">🥩 Carne/Peixe/Frango</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Carboidrato (opcional)</div>
+        <div class="chips">
+          <div class="chip" onclick="selectChipOpt(this,'lt_carbo','frutas')">🍓 Frutas</div>
+          <div class="chip" onclick="selectChipOpt(this,'lt_carbo','aveia')">🌾 Aveia</div>
+          <div class="chip" onclick="selectChipOpt(this,'lt_carbo','tapioca')">🫓 Tapioca</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="section-ceia" style="display:none">
+    <div class="card">
+      <div class="card-label">🌛 Ceia</div>
+      <div style="margin-bottom:12px">
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Proteína (escolha 1)</div>
+        <div class="chips">
+          <div class="chip" onclick="selectChip(this,'ceia_prot','ovos')">🥚 Ovos</div>
+          <div class="chip" onclick="selectChip(this,'ceia_prot','whey')">🥤 Whey</div>
+          <div class="chip" onclick="selectChip(this,'ceia_prot','queijo')">🧀 Queijo magro</div>
+          <div class="chip" onclick="selectChip(this,'ceia_prot','carne')">🥩 Carne/Peixe/Frango</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goStep(3)">← Voltar</button>
+    <button class="btn btn-primary" onclick="calcularEIrParaDieta()">Calcular dieta ✓</button>
+  </div>
+</div>
+</div>
+
+<!-- ============================
+     STEP 5: RESULTADO
+============================= -->
+<div class="step-view" id="step5">
+<div class="container">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+    <div class="section-title" style="margin-bottom:0">Sua dieta</div>
+    <button class="print-btn" onclick="window.print()">🖨️ Imprimir</button>
+  </div>
+  <div class="section-sub">Plano personalizado com macros precisos para você.</div>
+
+  <div id="userBadge" class="user-badge"></div>
+
+  <div class="kcal-banner" id="kcalBanner">
+    <div>
+      <div class="label">Meta calórica diária</div>
+      <div class="big" id="kcalVal">—</div>
+      <div class="objective" id="objLabel">—</div>
+    </div>
+    <div style="text-align:right">
+      <div class="label">Fórmula</div>
+      <div style="font-size:0.88rem; color:var(--text); margin-top:2px;" id="formulaLabel">—</div>
+    </div>
+  </div>
+
+  <div class="macro-grid">
+    <div class="macro-card">
+      <div class="val" id="protVal">—</div>
+      <div class="unit">g/dia</div>
+      <div class="name">🥩 Proteína</div>
+    </div>
+    <div class="macro-card">
+      <div class="val" id="carbVal">—</div>
+      <div class="unit">g/dia</div>
+      <div class="name">🍚 Carboidrato</div>
+    </div>
+    <div class="macro-card">
+      <div class="val" id="gordVal">—</div>
+      <div class="unit">g/dia</div>
+      <div class="name">🫒 Gordura</div>
+    </div>
+  </div>
+
+  <div id="mealsContainer"></div>
+
+  <div class="btn-row" style="margin-top:24px">
+    <button class="btn btn-outline" onclick="goStep(4)">← Editar</button>
+    <button class="btn btn-primary" onclick="goStep(1)">Nova dieta 🔄</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────
+const state = {
+  nome: '', peso: 0, altura: 0, idade: 0,
+  sexo: '', condicao: '', atividade: '', objetivo: '',
+  protGkg: 2.0, gordGkg: 0.5,
+  refeicoes: { lancheManha: false, lancheTarde: false, ceia: false },
+  prefs: {}
+};
+
+// ── NAVIGATION ─────────────────────────────────────────
+function goStep(n) {
+  document.querySelectorAll('.step-view').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.step-pill').forEach((p,i) => {
+    p.classList.remove('active','done');
+    if (i+1 < n) p.classList.add('done');
+    if (i+1 === n) p.classList.add('active');
+  });
+  document.getElementById('step'+n).classList.add('active');
+  document.getElementById('progressFill').style.width = (n/5*100)+'%';
+  window.scrollTo(0,0);
+}
+
+// ── CHIP SELECTION ─────────────────────────────────────
+function selectChip(el, key, val) {
+  const parent = el.parentElement;
+  parent.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.prefs[key] = val;
+}
+function selectChipOpt(el, key, val) {
+  if (el.classList.contains('selected')) {
+    el.classList.remove('selected');
+    state.prefs[key] = null;
+  } else {
+    el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    state.prefs[key] = val;
+  }
+}
+function selectMulti(el, stateKey, val, groupKey, max) {
+  if (!state.prefs[stateKey]) state.prefs[stateKey] = [];
+  if (el.classList.contains('selected-multi')) {
+    el.classList.remove('selected-multi');
+    state.prefs[stateKey] = state.prefs[stateKey].filter(v => v !== val);
+  } else {
+    if (state.prefs[stateKey].length >= max) return;
+    el.classList.add('selected-multi');
+    state.prefs[stateKey].push(val);
+  }
+}
+
+// ── TOGGLES ────────────────────────────────────────────
+function toggleRefeicao(el, key) {
+  el.classList.toggle('on');
+  state.refeicoes[key] = el.classList.contains('on');
+  const sec = document.getElementById('section-'+key);
+  if (sec) sec.style.display = state.refeicoes[key] ? 'block' : 'none';
+}
+function toggleAdvanced() {
+  const t = document.getElementById('advTog');
+  const s = document.getElementById('advSection');
+  t.classList.toggle('open');
+  s.classList.toggle('open');
+}
+function updateSlider(type) {
+  if (type === 'prot') {
+    const v = parseFloat(document.getElementById('sliderProt').value);
+    state.protGkg = v;
+    document.getElementById('valProt').textContent = v.toFixed(1).replace('.',',') + ' g/kg';
+  } else {
+    const v = parseFloat(document.getElementById('sliderGord').value);
+    state.gordGkg = v;
+    document.getElementById('valGord').textContent = v.toFixed(1).replace('.',',') + ' g/kg';
+  }
+}
+
+// ── READ FORM ──────────────────────────────────────────
+function readForm() {
+  state.nome    = document.getElementById('nome').value.trim() || 'Usuário';
+  state.peso    = parseFloat(document.getElementById('peso').value) || 0;
+  state.altura  = parseFloat(document.getElementById('altura').value) || 0;
+  state.idade   = parseInt(document.getElementById('idade').value) || 0;
+}
+
+// ── CALC BMR ───────────────────────────────────────────
+function calcBMR() {
+  const { peso, altura, idade, sexo, condicao } = state;
+  if (condicao === 'sobrepeso') {
+    // Mifflin-St Jeor
+    return sexo === 'M'
+      ? 10*peso + 6.25*altura - 5*idade + 5
+      : 10*peso + 6.25*altura - 5*idade - 161;
+  } else if (condicao === 'atleta') {
+    // Tinsley
+    return 24.8 * peso + 10;
+  } else {
+    // Harris-Benedict revisada
+    return sexo === 'M'
+      ? 88.362 + 13.397*peso + 4.799*altura - 5.677*idade
+      : 447.593 + 9.247*peso + 3.098*altura - 4.330*idade;
+  }
+}
+function getFormulaName() {
+  if (state.condicao === 'sobrepeso') return 'Mifflin–St Jeor';
+  if (state.condicao === 'atleta') return 'Tinsley (2019)';
+  return 'Harris–Benedict';
+}
+function getAtivFator() {
+  switch(state.atividade) {
+    case 'sedentario': return 1.2;
+    case 'leve':       return 1.35;
+    case 'moderado':   return 1.6;
+    case 'atleta':     return 1.8;
+    default:           return 1.4;
+  }
+}
+function getObjetivoLabel() {
+  switch(state.objetivo) {
+    case 'perda':      return '🔥 Perda de gordura — déficit de ~15%';
+    case 'recomp':     return '⚡ Recomposição corporal — manutenção';
+    case 'hipertrofia':return '💪 Hipertrofia — superávit de ~10%';
+    default:           return '';
+  }
+}
+function getTDEE() {
+  const bmr = calcBMR();
+  const tdee = bmr * getAtivFator();
+  switch(state.objetivo) {
+    case 'perda':       return Math.round(tdee * 0.85);
+    case 'hipertrofia': return Math.round(tdee * 1.10);
+    default:            return Math.round(tdee);
+  }
+}
+
+// ── MACROS ─────────────────────────────────────────────
+function calcMacros() {
+  const { peso, protGkg, gordGkg } = state;
+  const kcal = getTDEE();
+  const prot = Math.round(peso * protGkg);
+  const gord = Math.round(peso * gordGkg);
+  const carbKcal = kcal - prot*4 - gord*9;
+  const carb = Math.max(0, Math.round(carbKcal / 4));
+  return { kcal, prot, carb, gord };
+}
+
+// ── EQUIVALÊNCIAS ──────────────────────────────────────
+// Base: 100g arroz → macros café/lanche
+// Café equiv: 100g Arroz = 2 Pão Francês = 45g Tapioca = 100g Cuscuz = 70g Mandioca = 100g Batata-doce = 200g Frutas = 30g Aveia
+const CARBO_EQUIV_CAFE = {
+  arroz:      { base: 100, label: 'Arroz' },
+  paofrances: { base: null, ref: 'arroz', factor: 100, label: 'Pão Francês', unit: '2 unidades' },
+  paoforma:   { base: null, ref: 'arroz', factor: 100, label: 'Pão de forma', unit: '3 fatias (~90g)' },
+  tapioca:    { base: null, ref: 'arroz', factor: 45, label: 'Tapioca' },
+  cuscuz:     { base: null, ref: 'arroz', factor: 100, label: 'Cuscuz' },
+  frutas:     { base: null, ref: 'arroz', factor: 200, label: 'Frutas variadas' },
+  aveia:      { base: null, ref: 'arroz', factor: 30, label: 'Aveia' },
+  batatadoce: { base: null, ref: 'arroz', factor: 100, label: 'Batata-doce' },
+  mandioca:   { base: null, ref: 'arroz', factor: 70, label: 'Mandioca' },
+};
+
+// Almoço equiv: 150g Arroz = 300g Batata inglesa = 150g Mandioca = 150g Macarrão = 200g Batata-doce = (100g Arroz + 100g Feijão)
+const CARBO_EQUIV_ALMOCO = {
+  arroz:        { label: 'Arroz', g: 150 },
+  mandioca:     { label: 'Mandioca', g: 150 },
+  macarrao:     { label: 'Macarrão integral', g: 150 },
+  batatadoce:   { label: 'Batata-doce', g: 200 },
+  batatainglesa:{ label: 'Batata inglesa', g: 300 },
+  inhame:       { label: 'Inhame', g: 150 },
+  arroz_feijao: { label: 'Arroz + Feijão', g: '100g Arroz + 100g Feijão' },
+  arroz_lentilha:{ label: 'Arroz + Lentilha', g: '100g Arroz + 100g Lentilha' },
+};
+
+function getCafeCarboEquiv(key) {
+  const all = Object.entries(CARBO_EQUIV_CAFE).filter(([k]) => k !== key && CARBO_EQUIV_CAFE[k]);
+  const linha = (k,v) => {
+    if (k === 'paofrances') return '2 Pães franceses';
+    if (k === 'paoforma') return '3 fatias de Pão de forma';
+    if (v.unit) return v.unit;
+    return v.factor ? `${v.factor}g de ${v.label}` : `${v.base}g de ${v.label}`;
+  };
+  // Primary
+  const pri = CARBO_EQUIV_CAFE[key];
+  let primStr = pri.unit ? pri.unit : (key === 'arroz' ? `${pri.base}g de Arroz` : `${pri.factor}g de ${pri.label}`);
+  if (key === 'paofrances') primStr = '2 Pães franceses';
+  const others = Object.entries(CARBO_EQUIV_CAFE)
+    .filter(([k]) => k !== key)
+    .map(([k,v]) => linha(k,v))
+    .join(' = ');
+  return `<strong>${primStr}</strong> = ${others}`;
+}
+
+function getAlmocoCarboEquiv(key) {
+  if (!key || !CARBO_EQUIV_ALMOCO[key]) return null;
+  const pri = CARBO_EQUIV_ALMOCO[key];
+  const primStr = typeof pri.g === 'string' ? pri.g : `${pri.g}g de ${pri.label}`;
+  const others = Object.entries(CARBO_EQUIV_ALMOCO)
+    .filter(([k]) => k !== key)
+    .map(([k,v]) => typeof v.g === 'string' ? v.g : `${v.g}g de ${v.label}`)
+    .join(' = ');
+  return `<strong>${primStr}</strong> = ${others}`;
+}
+
+// ── PROTEÍNA EQUIV ─────────────────────────────────────
+// 120g Carne/Peixe/Frango OU 2 Ovos + 6 Claras
+const MEATS = ['Patinho','Moela de frango','Músculo','Colchão mole','Lagarto','Alcatra','Filé mignon','Tilápia','Cação','Pescada branca','Pangasius','Atum','Merluza','Lombo suíno','Filé mignon suíno'];
+
+function getProtEquivAlmoco(portions) {
+  // portions = number of 120g servings needed
+  const g = Math.round(portions * 120 / 10) * 10;
+  const ovos = Math.round(portions * 2);
+  const claras = Math.round(portions * 6);
+  return {
+    main: `${g}g de Carne / Peixe / Frango`,
+    alt: `${ovos} Ovos + ${claras} Claras de ovo`,
+    meats: MEATS
+  };
+}
+
+function getProtEquivCafe(type, grams) {
+  if (type === 'ovos') {
+    const ovos = Math.round(grams / 60);
+    return `<strong>${ovos > 0 ? ovos : 1} Ovo${ovos > 1 ? 's' : ''}</strong> (+ claras se necessário)`;
+  }
+  if (type === 'whey') return `<strong>${Math.round(grams/30)} scoop${grams>30?'s':''} de Whey</strong> (~${Math.round(grams)}g proteína)`;
+  if (type === 'queijo') return `<strong>${Math.round(grams/5)*10}g de Queijo magro</strong>`;
+  return `<strong>${Math.round(grams*1.5)}g de Carne/Peixe/Frango</strong>`;
+}
+
+// ── COMPLEMENTOS MACROS ────────────────────────────────
+const COMPS_MACROS = {
+  leite:      { label: 'Leite desnatado 200ml', p: 7, c: 10, g: 0 },
+  iogurte:    { label: 'Iogurte light 170g',    p: 12, c: 8, g: 0 },
+  oleaginosas:{ label: 'Oleaginosas 30g',        p: 6, c: 4, g: 16 },
+  frutasaveia:{ label: 'Frutas + Aveia 150g',    p: 4, c: 28, g: 2 },
+  azeite:     { label: 'Azeite 1 col. sopa',     p: 0, c: 0, g: 14 },
+  pacoca:     { label: 'Paçoca 1 un. (25g)',      p: 4, c: 14, g: 5 },
+  chocolate:  { label: 'Chocolate 70% 20g',       p: 2, c: 8, g: 7 },
+  doce:       { label: 'Doce de leite 30g',       p: 2, c: 18, g: 2 },
+  frutas:     { label: 'Frutas variadas 150g',    p: 1, c: 20, g: 0 },
+};
+
+// ── GERAR REFEIÇÃO ─────────────────────────────────────
+function round10(v) { return Math.round(v / 10) * 10; }
+
+function buildMealHTML(name, emoji, kcalTarget, macros, protKey, carboKey, compsArr, mealType) {
+  const { prot: totProt, carb: totCarb, gord: totGord } = macros;
+  let html = '';
+
+  // Complementos primeiro
+  let compP = 0, compC = 0, compG = 0;
+  let compsHTML = '';
+  if (compsArr && compsArr.length) {
+    compsArr.forEach(ck => {
+      const cm = COMPS_MACROS[ck];
+      if (!cm) return;
+      compP += cm.p; compC += cm.c; compG += cm.g;
+      compsHTML += `
+        <div class="food-item">
+          <div class="food-main">✨ ${cm.label} <span class="food-tag">complemento</span></div>
+          <div class="macro-pills">
+            <div class="mpill p">${cm.p}g prot</div>
+            <div class="mpill c">${cm.c}g carb</div>
+            <div class="mpill g">${cm.g}g gord</div>
+          </div>
+        </div>`;
+    });
+  }
+
+  const remP = Math.max(0, kcalTarget/4 * (totProt/(totProt+totCarb+totGord)) * 4 - compP*4);
+  // Simpler: distribute by % of total macros
+  const mealFrac = kcalTarget / (totProt*4 + totCarb*4 + totGord*9);
+  const needP = Math.max(0, totProt * mealFrac - compP);
+  const needC = Math.max(0, totCarb * mealFrac - compC);
+  const needG = Math.max(0, totGord * mealFrac - compG);
+
+  // Proteína
+  let protHTML = '';
+  if (protKey) {
+    if (mealType === 'principal') {
+      const portions = needP / 28; // 120g carne ≈ 28g prot
+      const equiv = getProtEquivAlmoco(portions);
+      const g = Math.max(round10(portions * 120), 120);
+      protHTML = `
+        <div class="food-item">
+          <div class="food-main">🥩 ${g}g de Carne / Peixe / Frango</div>
+          <div class="food-equiv">
+            <strong>Equivalências de proteína:</strong><br>
+            ${equiv.main} = ${equiv.alt}
+          </div>
+          <div style="margin-top:8px">
+            <div style="font-size:0.75rem; color:var(--muted); margin-bottom:4px;">Opções de carne/peixe/frango:</div>
+            <div class="meats-list">${equiv.meats.map(m=>`<div>• ${m}</div>`).join('')}</div>
+          </div>
+          <div class="macro-pills" style="margin-top:8px">
+            <div class="mpill p">${round10(needP)}g prot</div>
+          </div>
+        </div>`;
+    } else {
+      const gProt = round10(needP);
+      protHTML = `
+        <div class="food-item">
+          <div class="food-main">${protKey === 'ovos' ? '🥚' : protKey === 'whey' ? '🥤' : '🧀'} ${getProtEquivCafe(protKey, gProt)}</div>
+          <div class="macro-pills">
+            <div class="mpill p">~${gProt}g prot</div>
+          </div>
+        </div>`;
+    }
+  }
+
+  // Carboidrato
+  let carbHTML = '';
+  if (carboKey && needC > 5) {
+    if (mealType === 'principal') {
+      const equiv = getAlmocoCarboEquiv(carboKey);
+      const info = CARBO_EQUIV_ALMOCO[carboKey];
+      const factor = needC / 38; // 150g arroz ≈ 38g carb
+      const pri = info ? (typeof info.g === 'string' ? info.g : `${Math.max(round10(factor * info.g), info.g)}g de ${info.label}`) : '';
+      carbHTML = `
+        <div class="food-item">
+          <div class="food-main">🍚 ${pri}</div>
+          ${equiv ? `<div class="food-equiv"><strong>Equivalências de carboidrato:</strong><br>${equiv}</div>` : ''}
+          <div class="macro-pills" style="margin-top:8px">
+            <div class="mpill c">${round10(needC)}g carb</div>
+          </div>
+        </div>`;
+    } else {
+      const equiv = carboKey ? getCafeCarboEquiv(carboKey) : '';
+      const info = CARBO_EQUIV_CAFE[carboKey];
+      const factor = needC / 28; // 100g arroz ≈ 28g carb
+      let pri = '';
+      if (info) {
+        if (carboKey === 'paofrances') pri = `2 Pães franceses`;
+        else if (info.base) pri = `${Math.max(round10(factor * info.base), info.base)}g de ${info.label}`;
+        else pri = `${Math.max(round10(factor * info.factor), info.factor)}g de ${info.label}`;
+      }
+      carbHTML = `
+        <div class="food-item">
+          <div class="food-main">🍞 ${pri}</div>
+          <div class="food-equiv"><strong>Equivalências:</strong><br>${equiv}</div>
+          <div class="macro-pills" style="margin-top:8px">
+            <div class="mpill c">${round10(needC)}g carb</div>
+          </div>
+        </div>`;
+    }
+  }
+
+  // Totais
+  const tP = round10(needP + compP);
+  const tC = round10(needC + compC);
+  const tG = round10(needG + compG);
+  const tKcal = Math.round(tP*4 + tC*4 + tG*9);
+
+  return `
+    <div class="meal-card">
+      <div class="meal-header" onclick="toggleMeal(this)">
+        <div class="meal-title">${emoji} ${name}</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="meal-kcal">${tKcal} kcal</div>
+          <div class="meal-arrow">▼</div>
+        </div>
+      </div>
+      <div class="meal-body">
+        ${compsHTML}
+        ${protHTML}
+        ${carbHTML}
+        ${(!protKey && !carboKey && !compsArr?.length) ? '<div style="color:var(--muted);font-size:0.85rem;">Sem alimentos selecionados para esta refeição.</div>' : ''}
+        <div class="meal-total">
+          Totais: <span>${tP}g prot</span> · <span>${tC}g carb</span> · <span>${tG}g gord</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function toggleMeal(el) {
+  const body = el.nextElementSibling;
+  const arrow = el.querySelector('.meal-arrow');
+  body.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+// ── CALCULAR E IR PARA DIETA ───────────────────────────
+function calcularEIrParaDieta() {
+  readForm();
+
+  const macros = calcMacros();
+  const { kcal, prot, carb, gord } = macros;
+
+  // Distribuição
+  const hasLM = state.refeicoes.lancheManha;
+  const hasLT = state.refeicoes.lancheTarde;
+  const hasCeia = state.refeicoes.ceia;
+  const nOpcionais = (hasLM?1:0) + (hasLT?1:0) + (hasCeia?1:0);
+
+  let dist = {};
+  if (nOpcionais === 0) {
+    dist = { cafe: 0.28, almoco: 0.36, jantar: 0.36 };
+  } else if (nOpcionais === 1) {
+    dist = { cafe: 0.25, almoco: 0.30, jantar: 0.30, op: 0.15 };
+  } else if (nOpcionais === 2) {
+    dist = { cafe: 0.25, almoco: 0.28, jantar: 0.28, op: 0.19 };
+  } else {
+    dist = { cafe: 0.25, almoco: 0.27, jantar: 0.27, op: 0.21 };
+  }
+
+  const opKcal = nOpcionais > 0 ? (dist.op * kcal) / nOpcionais : 0;
+
+  // Fill result page
+  document.getElementById('kcalVal').textContent = kcal.toLocaleString('pt-BR');
+  document.getElementById('objLabel').textContent = getObjetivoLabel();
+  document.getElementById('formulaLabel').textContent = getFormulaName();
+  document.getElementById('protVal').textContent = prot;
+  document.getElementById('carbVal').textContent = carb;
+  document.getElementById('gordVal').textContent = gord;
+  document.getElementById('userBadge').innerHTML =
+    `<span>👤</span> <span>${state.nome}</span> · ${state.peso}kg · ${state.altura}cm · ${state.idade} anos`;
+
+  const p = state.prefs;
+  let mealsHTML = '';
+
+  // CAFÉ
+  mealsHTML += buildMealHTML('Café da manhã', '☀️', dist.cafe * kcal, macros,
+    p.cafe_prot || null, p.cafe_carbo || null, p.cafe_comp || [], 'lanche');
+
+  // LANCHE MANHÃ
+  if (hasLM) mealsHTML += buildMealHTML('Lanche da manhã', '🥐', opKcal, macros,
+    p.lm_prot || null, p.lm_carbo || null, [], 'lanche');
+
+  // ALMOÇO
+  mealsHTML += buildMealHTML('Almoço', '🥗', dist.almoco * kcal, macros,
+    p.almoco_prot || null, p.almoco_carbo || null, p.almoco_comp || [], 'principal');
+
+  // LANCHE TARDE
+  if (hasLT) mealsHTML += buildMealHTML('Lanche da tarde', '🍎', opKcal, macros,
+    p.lt_prot || null, p.lt_carbo || null, [], 'lanche');
+
+  // JANTAR
+  mealsHTML += buildMealHTML('Jantar', '🌙', dist.jantar * kcal, macros,
+    p.jantar_prot || null, p.jantar_carbo || null, p.jantar_comp || [], 'principal');
+
+  // CEIA
+  if (hasCeia) mealsHTML += buildMealHTML('Ceia', '🌛', opKcal, macros,
+    p.ceia_prot || null, null, [], 'lanche');
+
+  document.getElementById('mealsContainer').innerHTML = mealsHTML;
+
+  goStep(5);
+
+  // Auto-open first meal
+  setTimeout(() => {
+    const first = document.querySelector('.meal-header');
+    if (first) { toggleMeal(first); }
+  }, 100);
+}
+</script>
+</body>
+</html>
